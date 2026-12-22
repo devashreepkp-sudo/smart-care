@@ -1,0 +1,53 @@
+#include <WiFi.h>
+#include <esp_now.h>
+
+#define BUTTON 4
+#define VOICE 27
+
+// Replace with nurse ESP32 MAC address
+uint8_t nurseMAC[] = {
+  0xAA, 0xBB, 0xCC,
+  0xDD, 0xEE, 0xFF
+};
+
+uint8_t alert = 1;
+
+void sendAlert() {
+  esp_now_send(nurseMAC, &alert, sizeof(alert));
+  Serial.println("Emergency Alert Sent!");
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(BUTTON, INPUT_PULLUP);
+  pinMode(VOICE, INPUT);
+
+  WiFi.mode(WIFI_STA);
+
+  if (esp_now_init() != ESP_OK) {
+    Serial.println("ESP-NOW Error");
+    return;
+  }
+
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, nurseMAC, 6);
+  peer.channel = 0;
+  peer.encrypt = false;
+
+  esp_now_add_peer(&peer);
+
+  Serial.println("Patient System Ready");
+}
+
+void loop() {
+  if (digitalRead(BUTTON) == LOW) {
+    sendAlert();
+    delay(1000);
+  }
+
+  if (digitalRead(VOICE) == HIGH) {
+    sendAlert();
+    delay(1000);
+  }
+}
