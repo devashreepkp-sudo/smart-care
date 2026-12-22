@@ -1,0 +1,50 @@
+#define MQ2_PIN 34
+#define FLAME_PIN 27
+#define BUZZER_PIN 26
+#define RED_LED 25
+#define GREEN_LED 33
+
+int smokeThreshold = 1800;
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(FLAME_PIN, INPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(RED_LED, OUTPUT);
+  pinMode(GREEN_LED, OUTPUT);
+
+  Serial.println("Fire and Smoke Detector Started");
+}
+
+void loop() {
+
+  int smokeValue = analogRead(MQ2_PIN);
+  int flameValue = digitalRead(FLAME_PIN);
+
+  bool smokeDetected = smokeValue > smokeThreshold;
+  bool fireDetected = flameValue == LOW;
+
+  Serial.print("Smoke Level: ");
+  Serial.println(smokeValue);
+
+  if (smokeDetected || fireDetected) {
+
+    digitalWrite(RED_LED, HIGH);
+    digitalWrite(GREEN_LED, LOW);
+    digitalWrite(BUZZER_PIN, HIGH);
+
+    Serial.println("WARNING! FIRE OR SMOKE DETECTED!");
+
+  } 
+  else {
+
+    digitalWrite(RED_LED, LOW);
+    digitalWrite(GREEN_LED, HIGH);
+    digitalWrite(BUZZER_PIN, LOW);
+
+    Serial.println("Environment SAFE");
+  }
+
+  delay(500);
+}
